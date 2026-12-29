@@ -1,0 +1,6 @@
+import { Redirect, Tabs } from "expo-router";
+import { ColorValue, Text } from "react-native";
+import { useAuth } from "@/context/AuthContext";
+import { useAppTheme } from "@/context/ThemeContext";
+const Icon = ({ value, color }: { value: string; color: ColorValue }) => <Text style={{ color, fontSize: 18 }}>{value}</Text>;
+export default function TabsLayout() { const { token, ready } = useAuth(); const { colors } = useAppTheme(); if (ready && !token) return <Redirect href="/auth" />; return <Tabs screenOptions={{ headerStyle: { backgroundColor: colors.surface }, headerTintColor: colors.text, headerShadowVisible: false, tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 64, paddingBottom: 8 }, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.muted }}><Tabs.Screen name="index" options={{ title: "Accueil", tabBarIcon: ({ color }) => <Icon value="⌂" color={color} /> }} /><Tabs.Screen name="lists" options={{ title: "Listes", tabBarIcon: ({ color }) => <Icon value="☑" color={color} /> }} /><Tabs.Screen name="stats" options={{ title: "Statistiques", tabBarIcon: ({ color }) => <Icon value="▥" color={color} /> }} /><Tabs.Screen name="profile" options={{ title: "Profil", tabBarIcon: ({ color }) => <Icon value="●" color={color} /> }} /></Tabs>; }
