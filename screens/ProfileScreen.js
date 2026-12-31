@@ -2,7 +2,15 @@ import { useState, useEffect } from "react";
 import { View, Switch } from "react-native";
 import { useAuth } from "../context/AuthContext";
 import { useColors } from "../components/Theme";
-import { Page, Card, Label, Heading, Button, Input, row } from "../components/UI";
+import {
+  Page,
+  Card,
+  Label,
+  Heading,
+  Button,
+  Input,
+  row,
+} from "../components/UI";
 import Icon from "../components/Icon";
 
 function Confirmation({ action, cancel, finish }) {
@@ -15,11 +23,16 @@ function Confirmation({ action, cancel, finish }) {
   const valid =
     password &&
     (!change ||
-      (newPassword.length >= 12 && newPassword === confirm && newPassword !== password));
+      (newPassword.length >= 12 &&
+        newPassword === confirm &&
+        newPassword !== password));
   async function submit() {
     if (busy || !valid) return;
     if (await run(action, change ? { password, newPassword } : { password })) {
-      if (!remove) finish(change ? "Mot de passe modifié." : "Listes et tâches supprimées.");
+      if (!remove)
+        finish(
+          change ? "Mot de passe modifié." : "Listes et tâches supprimées.",
+        );
     }
   }
   return (
@@ -142,8 +155,8 @@ export default function ProfileScreen({ navigation }) {
       )}
       {!docker && (
         <Label muted>
-          Thème valable pour cette session. La gestion du mot de passe et du compte nécessite
-          Docker.
+          Le thème est conservé sur cet appareil. La gestion du mot de passe et
+          du compte nécessite Docker.
         </Label>
       )}
       {action ? (
@@ -167,7 +180,12 @@ export default function ProfileScreen({ navigation }) {
               kind="soft"
             />
           )}
-          <Button label="Se déconnecter" kind="plain" onPress={logout} disabled={busy} />
+          <Button
+            label="Se déconnecter"
+            kind="plain"
+            onPress={logout}
+            disabled={busy}
+          />
           <Heading>Suppression des données</Heading>
           <Button
             label="Supprimer toutes mes listes"

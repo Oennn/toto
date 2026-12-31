@@ -30,9 +30,15 @@ if (!JWT_SECRET || Buffer.byteLength(JWT_SECRET, "utf8") < 32) {
 }
 
 // Le chemin est relatif à ce fichier, pas au dossier de lancement.
-const typeDefs = await readFile(new URL("./schema.graphql", import.meta.url), "utf8");
+const typeDefs = await readFile(
+  new URL("./schema.graphql", import.meta.url),
+  "utf8",
+);
 
-const driver = neo4j.driver(NEO4J_URI, neo4j.auth.basic(NEO4J_USER, NEO4J_PASSWORD));
+const driver = neo4j.driver(
+  NEO4J_URI,
+  neo4j.auth.basic(NEO4J_USER, NEO4J_PASSWORD),
+);
 
 // ------------------------------------------------------------------
 // Utilitaires
@@ -54,7 +60,9 @@ function normalizeUsername(username) {
   const normalized = username.trim();
 
   if (normalized.length < 3 || normalized.length > 80) {
-    throw badInput("Le nom d'utilisateur doit contenir entre 3 et 80 caractères.");
+    throw badInput(
+      "Le nom d'utilisateur doit contenir entre 3 et 80 caractères.",
+    );
   }
 
   return normalized;
@@ -103,7 +111,9 @@ function identity(context) {
   try {
     const header = context.authorization || "";
     if (!header.startsWith("Bearer ")) throw new Error();
-    const claims = jwt.verify(header.slice(7), JWT_SECRET, { algorithms: ["HS256"] });
+    const claims = jwt.verify(header.slice(7), JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
     if (!claims.sub || !Number.isSafeInteger(claims.version)) throw new Error();
     return { uid: claims.sub, version: claims.version };
   } catch {
@@ -125,7 +135,8 @@ async function workspace(tx, owner) {
 
 function checkText(text, max) {
   const value = text.trim();
-  if (!value || value.length > max) throw badInput(`Saisis entre 1 et ${max} caractères.`);
+  if (!value || value.length > max)
+    throw badInput(`Saisis entre 1 et ${max} caractères.`);
   return value;
 }
 
@@ -149,7 +160,8 @@ function mutate(name) {
           owner,
         );
         const row = lock.records[0];
-        if (!row || Number(row.get("version")) !== owner.version) throw expired();
+        if (!row || Number(row.get("version")) !== owner.version)
+          throw expired();
         if (["deleteAccount", "changePassword", "clearLists"].includes(name)) {
           if (
             !args.password ||
@@ -184,10 +196,14 @@ function mutate(name) {
 const resolvers = {
   Query: {
     workspace: (_, args, context) =>
-      withSession((s) => s.executeRead((tx) => workspace(tx, identity(context)))),
+      withSession((s) =>
+        s.executeRead((tx) => workspace(tx, identity(context))),
+      ),
   },
   Mutation: {
-    ...Object.fromEntries(Object.keys(operations).map((name) => [name, mutate(name)])),
+    ...Object.fromEntries(
+      Object.keys(operations).map((name) => [name, mutate(name)]),
+    ),
     signUp: async (_parent, { username, password }) => {
       const normalizedUsername = normalizeUsername(username);
       validateNewPassword(password);
@@ -226,7 +242,9 @@ const resolvers = {
           }),
         );
       } catch (error) {
-        if (error.code === "Neo.ClientError.Schema.ConstraintValidationFailed") {
+        if (
+          error.code === "Neo.ClientError.Schema.ConstraintValidationFailed"
+        ) {
           throw badInput("Ce nom d'utilisateur est déjà utilisé.");
         }
 

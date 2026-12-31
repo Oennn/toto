@@ -12,7 +12,20 @@ npm test
 node node_modules/expo/bin/cli start --web --clear
 ```
 
-Ouvrir le lien local donné par Expo. Vérifier la mention Unicaen. Créer un compte de test avec un identifiant de 3 caractères ou plus et un mot de passe unique de 12 caractères minimum. L’adresse du cours utilise HTTP. Ne jamais utiliser un mot de passe personnel ou universitaire. Au rechargement du navigateur, se reconnecter.
+Ouvrir le lien local donné par Expo. Vérifier la mention Unicaen. Créer un compte de test avec un identifiant de 3 caractères ou plus et un mot de passe unique de 12 caractères minimum. L’adresse du cours utilise HTTP. Ne jamais utiliser un mot de passe personnel ou universitaire. Sur Android et iOS, le jeton est conservé dans SecureStore et la session est restaurée au lancement. Sur le Web, le jeton reste en mémoire : il faut se reconnecter après rechargement.
+
+Pour vérifier réellement l’API Unicaen depuis le réseau de la faculté, utiliser un compte de test existant. Cette vérification crée une liste unique, teste son renommage, ajoute et modifie une tâche, puis supprime la liste et ses tâches. Elle ne crée ni ne supprime de compte. Dans un terminal Linux, saisir les identifiants sans les enregistrer dans le dépôt :
+
+```sh
+read -r -p "Compte Unicaen de test : " UNICAEN_USERNAME
+read -r -s -p "Mot de passe du compte de test : " UNICAEN_PASSWORD
+printf '\n'
+export UNICAEN_USERNAME UNICAEN_PASSWORD
+npm run test:unicaen
+unset UNICAEN_USERNAME UNICAEN_PASSWORD
+```
+
+Le test affiche le nom de sa liste temporaire. Si la connexion est interrompue pendant le nettoyage, supprimer manuellement cette liste dans l’application.
 
 ## Comprendre le projet en partant du bouton Ajouter
 
@@ -31,9 +44,9 @@ Ouvrir le lien local donné par Expo. Vérifier la mention Unicaen. Créer un co
 
 ## Limites et diagnostic
 
-Sur Unicaen le thème dure une session. La suppression des tâches puis de leur liste se fait en plusieurs appels. Une interruption peut laisser une suppression partielle. Utiliser la flèche d’actualisation avant de réessayer. Pour une erreur 400, relever le nom de l’opération et le détail affiché, sans transmettre le jeton. L’accès au réseau universitaire peut être nécessaire.
+Sur Unicaen le thème est conservé localement sur l’appareil, mais le serveur ne le synchronise pas entre appareils. La gestion du mot de passe et la suppression du compte nécessitent le serveur Docker. La suppression des tâches puis de leur liste se fait en plusieurs appels. Une interruption peut laisser une suppression partielle. Utiliser la flèche d’actualisation avant de réessayer. Pour une erreur 400, relever le nom de l’opération et le détail affiché, sans transmettre le jeton. L’accès au réseau universitaire peut être nécessaire.
 
-Les tests locaux simulent les réponses. Ils ne valident pas les droits de l’API distante. Les deux exports web ont été compilés. Vérifier les fonctionnalités sur le serveur choisi avant de compléter le rapport.
+`npm test` simule les réponses et ne valide pas les droits de l’API distante. `npm run test:unicaen` effectue le parcours réel décrit plus haut et nécessite un compte de test ainsi que l’accès au réseau de la faculté. Les deux exports web ont été compilés. Vérifier les fonctionnalités sur le serveur choisi avant de compléter le rapport.
 
 ## Option Docker pour la gestion complète du compte
 

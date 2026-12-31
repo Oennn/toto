@@ -1,4 +1,5 @@
-const selection = "{ username dark lists { id title items { id content done } } }";
+const selection =
+  "{ username dark lists { id title items { id content done } } }";
 const fields = {
   signUp: "username password",
   signIn: "username password",
@@ -35,15 +36,18 @@ export async function request(name, variables = {}, token) {
   try {
     let response;
     try {
-      response = await fetch(process.env.EXPO_PUBLIC_API_URL || "http://localhost:4000/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: "Bearer " + token } : {}),
+      response = await fetch(
+        process.env.EXPO_PUBLIC_API_URL || "http://localhost:4000/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: "Bearer " + token } : {}),
+          },
+          body: JSON.stringify({ query: operation(name), variables }),
+          signal: controller.signal,
         },
-        body: JSON.stringify({ query: operation(name), variables }),
-        signal: controller.signal,
-      });
+      );
     } catch {
       throw new Error(
         controller.signal.aborted
@@ -52,14 +56,20 @@ export async function request(name, variables = {}, token) {
       );
     }
     if (!response.ok)
-      throw new Error(`Serveur indisponible (HTTP ${response.status}). Vérifie l’API Tempo.`);
+      throw new Error(
+        `Serveur indisponible (HTTP ${response.status}). Vérifie l’API Tempo.`,
+      );
     const body = await response.json().catch(() => null);
     const problem = body?.errors?.[0];
     if (problem) {
       const code = problem.extensions?.code;
-      const safe = ["BAD_USER_INPUT", "UNAUTHENTICATED", "SESSION"].includes(code);
+      const safe = ["BAD_USER_INPUT", "UNAUTHENTICATED", "SESSION"].includes(
+        code,
+      );
       const error = new Error(
-        safe ? problem.message : "Opération refusée. Vérifie que le serveur Tempo est à jour.",
+        safe
+          ? problem.message
+          : "Opération refusée. Vérifie que le serveur Tempo est à jour.",
       );
       error.code = code;
       throw error;
@@ -70,8 +80,10 @@ export async function request(name, variables = {}, token) {
         ? result === true
         : simple.includes(name)
           ? typeof result === "string" && result.length > 0
-          : Array.isArray(result?.lists) && result.lists.every((l) => Array.isArray(l.items));
-    if (!valid) throw new Error("Réponse du serveur incomplète. Actualise les données.");
+          : Array.isArray(result?.lists) &&
+            result.lists.every((l) => Array.isArray(l.items));
+    if (!valid)
+      throw new Error("Réponse du serveur incomplète. Actualise les données.");
     return result;
   } finally {
     clearTimeout(timer);

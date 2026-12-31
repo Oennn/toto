@@ -51,5 +51,6 @@ export const operations = {
   setTheme: "SET u.dark = $dark",
   clearLists: cascade(false, false),
   deleteAccount: cascade(false, true),
-  changePassword: "SET u.passwordHash = $hash, u.version = coalesce(u.version,0) + 1",
+  changePassword:
+    "SET u.passwordHash = $hash, u.version = coalesce(u.version,0) + 1",
 };

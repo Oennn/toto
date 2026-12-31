@@ -1,5 +1,10 @@
 import { signIn, signUp } from "./sign.js";
-import { getTodoLists, createTodoList, updateTodoList, deleteTodoList } from "./todoList.js";
+import {
+  getTodoLists,
+  createTodoList,
+  updateTodoList,
+  deleteTodoList,
+} from "./todoList.js";
 import { getTodos, createTodo, updateTodo, deleteTodo } from "./todo.js";
 
 // Une liste est lue en deux étapes avec les requêtes du TP.
@@ -75,6 +80,8 @@ export async function university(action, args, token, data) {
     return await load(username, token, dark);
   } catch (error) {
     if (action === "workspace") throw error;
-    throw new Error("Action envoyée. Actualise avant de recommencer. " + error.message);
+    throw new Error(
+      "Action envoyée. Actualise avant de recommencer. " + error.message,
+    );
   }
 }

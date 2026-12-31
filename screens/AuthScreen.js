@@ -19,7 +19,8 @@ export default function AuthScreen({ route, navigation }) {
     (signup && (user.trim().length < 3 || password.length < 12));
 
   function submit() {
-    if (!disabled) run(signup ? "signUp" : "signIn", { username: user.trim(), password });
+    if (!disabled)
+      run(signup ? "signUp" : "signIn", { username: user.trim(), password });
   }
   function changeMode() {
     dismiss();
@@ -62,7 +63,8 @@ export default function AuthScreen({ route, navigation }) {
         {signup && (
           <>
             <Label muted size={13}>
-              Identifiant de 3 caractères minimum et mot de passe de 12 caractères minimum.
+              Identifiant de 3 caractères minimum et mot de passe de 12
+              caractères minimum.
             </Label>
             <Input
               label="Confirme le mot de passe"
@@ -71,7 +73,9 @@ export default function AuthScreen({ route, navigation }) {
               onChangeText={setConfirm}
               onSubmitEditing={submit}
             />
-            {!!confirm && mismatch && <Label muted>Les mots de passe diffèrent.</Label>}
+            {!!confirm && mismatch && (
+              <Label muted>Les mots de passe diffèrent.</Label>
+            )}
           </>
         )}
         <Button
@@ -86,7 +90,9 @@ export default function AuthScreen({ route, navigation }) {
         />
       </Card>
       <Button
-        label={signup ? "Déjà un compte ? Se connecter" : "Nouveau ? Créer un compte"}
+        label={
+          signup ? "Déjà un compte ? Se connecter" : "Nouveau ? Créer un compte"
+        }
         kind="soft"
         onPress={changeMode}
         disabled={busy}

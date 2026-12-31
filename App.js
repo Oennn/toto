@@ -1,8 +1,13 @@
-import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
+import {
+  NavigationContainer,
+  DefaultTheme,
+  DarkTheme,
+} from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { ActivityIndicator, View } from "react-native";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { useColors } from "./components/Theme";
 import Icon from "./components/Icon";
@@ -29,8 +34,22 @@ function TodosStack() {
 }
 
 function AppNavigator() {
-  const { token, data } = useAuth();
+  const { token, data, ready } = useAuth();
   const c = useColors();
+  if (!ready) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: c.bg,
+        }}
+      >
+        <ActivityIndicator color={c.accent} />
+      </View>
+    );
+  }
   const base = data?.dark ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,
@@ -61,7 +80,11 @@ function AppNavigator() {
               ? { backgroundColor: c.paper, borderTopColor: c.line }
               : { display: "none" },
             tabBarIcon: ({ color }) => (
-              <Icon name={icons[route.name] || "user"} color={color} size={22} />
+              <Icon
+                name={icons[route.name] || "user"}
+                color={color}
+                size={22}
+              />
             ),
           })}
         >
@@ -80,7 +103,11 @@ function AppNavigator() {
             </>
           ) : (
             <>
-              <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Bilan" }} />
+              <Tab.Screen
+                name="Home"
+                component={HomeScreen}
+                options={{ title: "Bilan" }}
+              />
               <Tab.Screen
                 name="Todos"
                 component={TodosStack}

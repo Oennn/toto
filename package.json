@@ -7,17 +7,19 @@
     "@react-navigation/native": "^7.4.1",
     "@react-navigation/native-stack": "^7.21.1",
     "expo": "~57.0.25",
+    "expo-secure-store": "~57.0.4",
     "expo-status-bar": "~57.0.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
-    "react-native-web": "^0.21.2",
-    "react-native-svg": "15.16.1"
+    "react-native-svg": "15.16.1",
+    "react-native-web": "^0.21.2"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "test:unicaen": "node tests/unicaen.integration.mjs",
     "test:api": "node tests/integration.mjs",
     "start": "expo start",
     "android": "expo start --android",

@@ -1,4 +1,5 @@
-export const API_URL = process.env.EXPO_PUBLIC_GRAPHQL_URL ?? "http://graphql.unicaen.fr:4000";
+export const API_URL =
+  process.env.EXPO_PUBLIC_GRAPHQL_URL ?? "http://graphql.unicaen.fr:4000";
 export class ApiError extends Error {
   status;
   constructor(message, status) {
@@ -35,10 +36,14 @@ export async function graphqlRequest(query, variables = {}, token) {
   try {
     payload = await response.json();
   } catch {
-    throw new ApiError("Le serveur a renvoyé une réponse invalide.", response.status);
+    throw new ApiError(
+      "Le serveur a renvoyé une réponse invalide.",
+      response.status,
+    );
   }
   const operation = query.match(/(?:query|mutation)\s+(\w+)/)?.[1] ?? "GraphQL";
-  const label = operation + (response.ok ? "" : " (HTTP " + response.status + ")");
+  const label =
+    operation + (response.ok ? "" : " (HTTP " + response.status + ")");
   if (payload?.errors?.length) {
     const message = payload.errors
       .map((e) => e.message)
@@ -49,7 +54,8 @@ export async function graphqlRequest(query, variables = {}, token) {
       : message;
     throw new ApiError(label + " · " + detail, response.status);
   }
-  if (!response.ok) throw new ApiError(label + " · Requête refusée.", response.status);
+  if (!response.ok)
+    throw new ApiError(label + " · Requête refusée.", response.status);
   if (!payload?.data) throw new ApiError("Aucune donnée reçue du serveur.");
   return payload.data;
 }
